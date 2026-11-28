@@ -1,2 +1,5 @@
 *.apk
 .vercel
+
+.vercel
+.env*
