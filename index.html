@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حديقة الذكر</title>
+  <meta name="description" content="حديقة الذكر: تطبيق أذكار تفاعلي، كل ذكر بتقوله بيكبّر نبتة بحديقتك. أذكار الصباح والمساء، مسبحة تفاعلية، مواقيت الصلاة وتنبيهات الأذان، وسجل مداومة. بدون إعلانات.">
+  <meta name="theme-color" content="#2f6b4f">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f1e6; --surface: #fffdf8; --surface-2: #eee8d8; --text: #1f2d26; --muted: #5f7166;
+      --primary: #2f6b4f; --on-primary: #fff; --primary-soft: #dcebe1; --accent: #a87a22; --accent-soft: #f5e7c6;
+      --border: #e3dccb; --shadow: 0 2px 4px rgba(40,50,30,.04), 0 18px 40px rgba(40,50,30,.10);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #101613; --surface: #18211d; --surface-2: #212d27; --text: #e6eee8; --muted: #9aaba1;
+        --primary: #6cc093; --on-primary: #0e1a14; --primary-soft: #1d3a2b; --accent: #e2b75f; --accent-soft: #3a2f17;
+        --border: #2a3731; --shadow: 0 2px 4px rgba(0,0,0,.3), 0 18px 40px rgba(0,0,0,.35);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #101613; --surface: #18211d; --surface-2: #212d27; --text: #e6eee8; --muted: #9aaba1;
+      --primary: #6cc093; --on-primary: #0e1a14; --primary-soft: #1d3a2b; --accent: #e2b75f; --accent-soft: #3a2f17;
+      --border: #2a3731; --shadow: 0 2px 4px rgba(0,0,0,.3), 0 18px 40px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: "Tajawal", system-ui, sans-serif; font-size: 17px; line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+
+    /* nav */
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 2px 8px rgba(13,19,48,.25); }
+    .nav a.btn-sm {
+      text-decoration: none; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+
+    /* hero */
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 32px 0 72px; }
+    .eyebrow {
+      display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); font-weight: 700; font-size: .9rem;
+    }
+    h1 { font-size: clamp(2.3rem, 5.5vw, 3.6rem); line-height: 1.2; margin: 18px 0 14px; font-weight: 800; letter-spacing: -.01em; }
+    h1 em { font-style: normal; color: var(--primary); }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+      padding: 14px 24px; border-radius: 16px; font-weight: 800; font-size: 1.05rem;
+      background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow);
+      transition: transform .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+    .btn svg { width: 22px; height: 22px; }
+    .trust { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; color: var(--muted); font-size: .95rem; }
+    .trust span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* phone */
+    .phone-stage { position: relative; display: grid; place-items: center; }
+    .blob {
+      position: absolute; width: 115%; aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, var(--primary-soft), transparent 65%);
+    }
+    .phone {
+      position: relative; width: min(300px, 78vw); aspect-ratio: 9 / 19; border-radius: 42px;
+      background: #0f1512; padding: 12px; box-shadow: var(--shadow), 0 0 0 1px rgba(0,0,0,.08);
+      transform: rotate(-3deg);
+    }
+    .screen {
+      width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #f5f1e6; color: #1f2d26;
+      display: flex; flex-direction: column; padding: 30px 14px 12px; gap: 10px;
+    }
+
+    .screen.shot { padding: 0; background: #101613; }
+    .screen.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .img-dark { display: none !important; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .img-light { display: none !important; }
+      :root:not([data-theme="light"]) .img-dark { display: block !important; }
+    }
+    :root[data-theme="dark"] .img-light { display: none !important; }
+    :root[data-theme="dark"] .img-dark { display: block !important; }
+
+    .gallery { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 4px 20px; scrollbar-width: thin; }
+    .gallery figure { margin: 0; flex: 0 0 auto; width: 188px; scroll-snap-align: center; text-align: center; }
+    .gallery .frame { border-radius: 30px; padding: 8px; background: #0f1512; box-shadow: var(--shadow); }
+    .gallery img { width: 100%; aspect-ratio: 540 / 1170; object-fit: cover; object-position: top; border-radius: 23px; display: block; }
+    .gallery figcaption { margin-top: 12px; font-weight: 700; }
+    .gallery figcaption small { display: block; color: var(--muted); font-weight: 400; font-size: .88rem; }
+
+    /* sections */
+    section { padding: 64px 0; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 40px; }
+    h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin: 0 0 10px; line-height: 1.3; }
+    .section-head p { color: var(--muted); margin: 0; }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 24px;
+      box-shadow: 0 1px 2px rgba(40,50,30,.04);
+    }
+    .feature .ic { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 1.7rem; background: var(--accent-soft); margin-bottom: 14px; }
+    .feature h3 { margin: 0 0 6px; font-size: 1.2rem; }
+    .feature p { margin: 0; color: var(--muted); }
+    .feature.big { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+    .stages { display: flex; align-items: flex-end; justify-content: space-around; background: linear-gradient(#e6f3ea, #cfe7c4); border-radius: 18px; padding: 16px 8px 0; }
+    .stages svg { width: 18%; height: auto; }
+    .stages-labels { display: flex; justify-content: space-around; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+
+    .quote {
+      text-align: center; padding: 56px 16px; background: var(--primary); color: var(--on-primary); border-radius: 28px;
+    }
+    .quote p { font-family: "Amiri", serif; font-size: clamp(1.4rem, 3.2vw, 2.1rem); line-height: 1.9; margin: 0 0 10px; }
+    .quote small { opacity: .8; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+    .step { position: relative; padding: 26px 22px 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }
+    .step::before {
+      counter-increment: s; content: counter(s, arabic-indic);
+      width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+      background: var(--primary); color: var(--on-primary); margin-bottom: 12px;
+    }
+    .step h3 { margin: 0 0 4px; }
+    .step p { margin: 0; color: var(--muted); }
+
+    .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 4px 20px; }
+    summary { cursor: pointer; font-weight: 700; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--primary); font-size: 1.4rem; line-height: 1; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 0 0 16px; color: var(--muted); }
+
+    .download {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 36px; box-shadow: var(--shadow);
+    }
+    .download h2 { margin-bottom: 6px; }
+    .download p { margin: 0; color: var(--muted); }
+    .download .actions { justify-content: flex-end; }
+    .note-sm { font-size: .88rem; color: var(--muted); margin-top: 10px !important; }
+
+    footer { padding: 40px 0 48px; text-align: center; color: var(--muted); font-size: .92rem; }
+    footer .theme-toggle { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; margin-top: 10px; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-bottom: 48px; }
+      .lead { margin-inline: auto; }
+      .actions, .trust { justify-content: center; }
+      .phone-stage { margin-top: 12px; }
+      .features { grid-template-columns: 1fr; }
+      .feature.big { grid-column: auto; grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .download { grid-template-columns: 1fr; text-align: center; padding: 28px 20px; }
+      .download .actions { justify-content: center; }
+      section { padding: 48px 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sway { transform-box: fill-box; transform-origin: bottom center; animation: sway 3.4s ease-in-out infinite; }
+      @keyframes sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+      .float { animation: float 6s ease-in-out infinite; }
+      @keyframes float { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-10px); } }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="#">
+        <img src="icon.png" alt="" width="40" height="40">
+        حديقة الذكر
+      </a>
+      <a class="btn-sm" href="#download">حمّل التطبيق</a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <span class="eyebrow">🌱 تطبيق أذكار تفاعلي</span>
+          <h1>كل ذكر بتقوله<br><em>بيزرع شي بحديقتك</em></h1>
+          <p class="lead">أذكار الصباح والمساء، أذكار بعد الصلاة والنوم، ومسبحة بتحسّها بإيدك، ومواقيت الصلاة مع تنبيه الأذان. ومع كل ذكر بتكبر نبتة بحديقتك الخاصة، لحتى تشوف أثر مداومتك قدّام عيونك.</p>
+          <div class="actions">
+            <a class="btn" href="#download">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              حمّل لأندرويد
+            </a>
+            <a class="btn ghost" href="#features">شو فيه؟</a>
+          </div>
+          <div class="trust">
+            <span>🚫 بدون إعلانات</span>
+            <span>🔒 بياناتك على جهازك</span>
+            <span>📴 بيشتغل بدون إنترنت</span>
+            <span>🕌 مواقيت الصلاة والأذان</span>
+          </div>
+        </div>
+
+        <div class="phone-stage" aria-hidden="true">
+          <div class="blob"></div>
+          <div class="phone float">
+            <div class="screen shot">
+              <img class="img-light" src="shots/garden-light.jpg" alt="">
+              <img class="img-dark" src="shots/garden-dark.jpg" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="features">
+        <div class="section-head">
+          <h2>أذكارك، بشكل بيشجّعك تكمّل</h2>
+          <p>مش مجرد عدّاد ولا قائمة نصوص طويلة. تجربة هادية بتساعدك تركّز بالذكر، وبتعطيك إحساس لطيف بالإنجاز.</p>
+        </div>
+        <div class="features">
+          <article class="feature big">
+            <div>
+              <div class="ic">🌳</div>
+              <h3>حديقة بتكبر مع ذكرك</h3>
+              <p>كل ذكر بيسقي نبتتك: من بذرة لبرعم لشجرة مثمرة أو زهرة متفتّحة. أذكار الصباح بتشعشع الشمس، وأذكار المساء بتضوّي الفوانيس. ولو غبت كم يوم، الحديقة بتشتاقلك بس ما بتخسر شي.</p>
+            </div>
+            <div>
+              <div class="stages" aria-label="مراحل نموّ النبتة">
+                <svg viewBox="-20 -80 40 84"><ellipse rx="11" ry="3.5" fill="#7b5233" opacity=".5"/><ellipse cy="-2" rx="3" ry="2.2" fill="#a9794e"/></svg>
+                <svg viewBox="-20 -80 40 84"><ellipse rx="11" ry="3.5" fill="#7b5233" opacity=".5"/><path d="M0 0V-14" stroke="#3f8f4f" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="-5" cy="-14" rx="5" ry="2.6" fill="#3f8f4f" transform="rotate(-25 -5 -14)"/><ellipse cx="5" cy="-16" rx="5" ry="2.6" fill="#3f8f4f" transform="rotate(25 5 -16)"/></svg>
+                <svg viewBox="-20 -80 40 84"><ellipse rx="11" ry="3.5" fill="#7b5233" opacity=".5"/><path d="M0 0V-26" stroke="#3f8f4f" stroke-width="2.6"/><ellipse cx="-6" cy="-11" rx="6" ry="3" fill="#3f8f4f" transform="rotate(-30 -6 -11)"/><ellipse cx="6" cy="-15" rx="6" ry="3" fill="#3f8f4f" transform="rotate(30 6 -15)"/><ellipse cx="-6" cy="-21" rx="6" ry="3" fill="#56a865" transform="rotate(-30 -6 -21)"/><ellipse cx="6" cy="-25" rx="6" ry="3" fill="#56a865" transform="rotate(30 6 -25)"/></svg>
+                <svg viewBox="-20 -80 40 84"><ellipse rx="11" ry="3.5" fill="#7b5233" opacity=".5"/><rect x="-2.5" y="-30" width="5" height="30" fill="#8a5a35"/><circle cy="-38" r="13" fill="#3f8f4f"/><circle cx="-4" cy="-42" r="6" fill="#56a865"/></svg>
+                <svg viewBox="-34 -88 68 92"><ellipse rx="11" ry="3.5" fill="#7b5233" opacity=".5"/><path d="M-4.5 0h9l-2-46h-5z" fill="#8a5a35"/><circle cx="-13" cy="-50" r="16" fill="#2f7340"/><circle cx="13" cy="-52" r="16" fill="#2f7340"/><circle cx="0" cy="-66" r="19" fill="#2f7340"/><circle cx="-5" cy="-64" r="10" fill="#3f8f4f"/><g fill="#e0607e"><circle cx="-12" cy="-46" r="3"/><circle cx="9" cy="-58" r="3"/><circle cx="-2" cy="-72" r="3"/><circle cx="15" cy="-45" r="3"/></g></svg>
+              </div>
+              <div class="stages-labels"><span>بذرة</span><span>نبتة</span><span>شتلة</span><span>شجيرة</span><span>شجرة مثمرة</span></div>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="ic">📖</div>
+            <h3>بطاقات أذكار ذكية</h3>
+            <p>بطاقة لكل ذكر مع عدّاد. بتضغط بعدد المرات وبتنتقل تلقائياً للي بعدها، ومع كل ذكر فضله ومصدره.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">📿</div>
+            <h3>مسبحة بتحسّها</h3>
+            <p>اسحب الحبّة لتحت متل المسبحة الحقيقية، وسحبة سريعة بتنزّل كذا حبّة ورا بعض. مع صوت طقّة واهتزاز، و٥ خامات: خشب وعقيق وفيروز ولؤلؤ وأونيكس.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">🕌</div>
+            <h3>مواقيت الصلاة</h3>
+            <p>بتنحسب على جهازك بدون إنترنت، من موقعك أو من قائمة مدن، مع ١٠ طرق حساب والمذهب الحنفي للعصر. والصلاة الجاية دايماً قدّامك.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">🔔</div>
+            <h3>تنبيهات وتذكيرات</h3>
+            <p>إشعار عند دخول وقت كل صلاة، وتذكير بأذكار الصباح بعد الفجر، والمساء بعد العصر، والنوم بالوقت اللي بتختاره.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">📅</div>
+            <h3>سجل المداومة</h3>
+            <p>تقويم ملوّن لآخر ١٨ أسبوع، وعدد الأيام المتتالية، ومجموع أذكارك، وقائمة ورد اليوم.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">⏰</div>
+            <h3>الورد المناسب لوقتك</h3>
+            <p>التطبيق بيقترح عليك الورد حسب الوقت: الصباح، المساء، بعد الصلاة، وقبل النوم.</p>
+          </article>
+          <article class="feature">
+            <div class="ic">🌙</div>
+            <h3>مريح للعين</h3>
+            <p>خط أميري واضح للأذكار، وفيك تكبّر الخط على راحتك، مع وضع داكن لليل.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="screens">
+        <div class="section-head">
+          <h2>شوف التطبيق</h2>
+          <p>بالوضع الفاتح والداكن، حسب إعدادات جهازك.</p>
+        </div>
+        <div class="gallery">
+          <figure>
+            <div class="frame">
+              <img class="img-light" src="shots/garden-light.jpg" alt="شاشة الحديقة" loading="lazy">
+              <img class="img-dark" src="shots/garden-dark.jpg" alt="شاشة الحديقة" loading="lazy">
+            </div>
+            <figcaption>الحديقة<small>بتكبر مع كل ذكر</small></figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img class="img-light" src="shots/reader-light.jpg" alt="شاشة الأذكار" loading="lazy">
+              <img class="img-dark" src="shots/reader-dark.jpg" alt="شاشة الأذكار" loading="lazy">
+            </div>
+            <figcaption>الأذكار<small>بطاقة لكل ذكر مع فضله</small></figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img class="img-light" src="shots/tasbih-light.jpg" alt="شاشة المسبحة" loading="lazy">
+              <img class="img-dark" src="shots/tasbih-dark.jpg" alt="شاشة المسبحة" loading="lazy">
+            </div>
+            <figcaption>المسبحة<small>اسحب الحبّة لتحت</small></figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img class="img-light" src="shots/prayer-light.jpg" alt="شاشة مواقيت الصلاة" loading="lazy">
+              <img class="img-dark" src="shots/prayer-dark.jpg" alt="شاشة مواقيت الصلاة" loading="lazy">
+            </div>
+            <figcaption>مواقيت الصلاة<small>وتنبيه الأذان</small></figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img class="img-light" src="shots/progress-light.jpg" alt="شاشة تقدّمي" loading="lazy">
+              <img class="img-dark" src="shots/progress-dark.jpg" alt="شاشة تقدّمي" loading="lazy">
+            </div>
+            <figcaption>تقدّمي<small>سجل المداومة</small></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="quote">
+        <p>أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
+        <small>سورة الرعد · ٢٨</small>
+      </div>
+
+      <section>
+        <div class="section-head">
+          <h2>ببساطة، بتلات خطوات</h2>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>افتح التطبيق</h3><p>بيستقبلك بالورد المناسب لوقتك، وحديقتك قدّامك.</p></div>
+          <div class="step"><h3>اذكر واضغط</h3><p>كل ضغطة ذكر، وكل ذكر قطرة مي لنبتتك.</p></div>
+          <div class="step"><h3>شوف حديقتك تكبر</h3><p>نبتة ورا نبتة، لحتى يكتمل بستانك ويبلّش بستان جديد.</p></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head"><h2>أسئلة شائعة</h2></div>
+        <div class="faq">
+          <details>
+            <summary>من وين مأخوذة الأذكار؟</summary>
+            <p>من كتاب «حصن المسلم»، ومع كل ذكر مكتوب مصدره من كتب الحديث.</p>
+          </details>
+          <details>
+            <summary>هل في إعلانات أو اشتراكات؟</summary>
+            <p>لا. التطبيق مجاني بالكامل وبدون إعلانات.</p>
+          </details>
+          <details>
+            <summary>وين بتنحفظ بياناتي؟</summary>
+            <p>على جهازك بس. ما في حسابات ولا سيرفر، وما حدا بيشوف تقدّمك غيرك. التفاصيل كاملة بـ<a href="privacy.html">سياسة الخصوصية</a>.</p>
+          </details>
+          <details>
+            <summary>ليش التطبيق بيطلب موقعي؟</summary>
+            <p>بس إذا كبست «موقعي»، لنحسب مواقيت الصلاة. الحساب بيصير على جهازك وموقعك ما بيطلع منه. وإذا ما بدك، اختار مدينتك من القائمة بدون أي إذن.</p>
+          </details>
+          <details>
+            <summary>المواقيت مختلفة شوي عن مسجدنا، ليش؟</summary>
+            <p>المواقيت محسوبة فلكياً، وكل بلد بيعتمد طريقة حساب. من شاشة مواقيت الصلاة فيك تختار الطريقة المعتمدة عندك (أم القرى، المصرية، رابطة العالم الإسلامي، التركية...).</p>
+          </details>
+          <details>
+            <summary>ليش ما في لوحة صدارة أو منافسة مع غيري؟</summary>
+            <p>لأن الذكر عبادة بينك وبين ربّك. الحديقة موجودة لتشجّعك إنت، مش لتقارنك بحدا.</p>
+          </details>
+          <details>
+            <summary>شو بصير إذا نسيت الأذكار كم يوم؟</summary>
+            <p>حديقتك بيخفّ لونها شوي كأنها مشتاقة إلك، بس ما بتخسر ولا نبتة. أول ذكر بيرجّعلها الحياة.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="download">
+        <div class="download">
+          <div>
+            <h2>ازرع أول نبتة اليوم 🌱</h2>
+            <p>متوفر هلّق لأندرويد، والآيفون قريباً إن شاء الله.</p>
+            <p class="note-sm">الإصدار ١٫١ · حوالي ٥٧ ميغا. بعد التحميل افتح الملف، وإذا طلب منك الجهاز اسمح بالتثبيت من هالمصدر.</p>
+            <p class="note-sm">إذا كان عندك نسخة قديمة ورفض يتثبّت، احذف القديمة أول وبعدين ثبّت الجديدة.</p>
+          </div>
+          <div class="actions">
+            <a class="btn" href="https://github.com/Hamzi125/zikr-garden-landing/releases/latest/download/zikr-garden.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              حمّل لأندرويد (APK)
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>حديقة الذكر · صُنع بحب 🤍 · <a href="privacy.html">سياسة الخصوصية</a></div>
+      <button class="theme-toggle" id="theme-toggle" type="button">تبديل المظهر</button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      try { var saved = localStorage.getItem('zg-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+      btn.addEventListener('click', function () {
+        var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('zg-theme', root.dataset.theme); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
